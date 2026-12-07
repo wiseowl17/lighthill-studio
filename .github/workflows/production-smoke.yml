@@ -31,6 +31,12 @@ jobs:
             code=$(curl -sS -m 25 -o /tmp/smoke-body.txt -w "%{http_code}" "${TARGET}/" || echo "000")
             body=$(cat /tmp/smoke-body.txt || true)
             echo "status ${code}"
+            # Deliberate pause screen (server/middleware/00-pause.ts): not an outage.
+            if [ "${code}" = "503" ]; then
+              case "${body}" in
+                *"taking a short break"*) echo "ok (site paused)"; exit 0 ;;
+              esac
+            fi
             if [ "${code}" -ge 200 ] && [ "${code}" -lt 500 ]; then
               case "${body}" in
                 *ssr_exports*|*'"unhandled": true'*|*'"unhandled":true'*) ;;

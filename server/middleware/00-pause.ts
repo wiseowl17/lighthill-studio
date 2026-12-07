@@ -62,6 +62,8 @@ export default function pauseMiddleware(
       "content-type": "text/html; charset=utf-8",
       "cache-control": "no-store",
       "retry-after": "86400",
+      // Lets scripts/smoke-preview.mjs tell this deliberate 503 from a crash.
+      "x-site-paused": "1",
     },
   });
 }

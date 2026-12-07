@@ -67,6 +67,12 @@ try {
         const response = await fetch(`http://127.0.0.1:${port}${path}`);
         const text = await response.text();
         last = `${response.status} ${text.slice(0, 220).replace(/\s+/g, " ")}`;
+        // The deliberate pause screen (server/middleware/00-pause.ts) is a 503 by design.
+        if (response.status === 503 && response.headers.get("x-site-paused") === "1") {
+          healthy = true;
+          console.log(`[smoke] ${path} 503 (site paused)`);
+          break;
+        }
         const crashed =
           response.status >= 500 ||
           text.includes("ssr_exports") ||
